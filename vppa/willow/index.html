@@ -81,7 +81,42 @@
         checkVideoPlayer();
         setInterval(checkVideoPlayer, 500);
 
-        var sp_consent = localStorage.getItem("sp_consent");
+        // SP v2 uses domain-scoped keys (sp_consent:<domainId>); helper reads both.
+        function getSpConsent() {
+            var val = localStorage.getItem("sp_consent");
+            if (val !== null) return val;
+            var keys = Object.keys(localStorage);
+            for (var i = 0; i < keys.length; i++) {
+                if (keys[i].indexOf("sp_consent:") === 0) return localStorage.getItem(keys[i]);
+            }
+            return null;
+        }
+        function getSpDynamic() {
+            var val = localStorage.getItem("sp_dynamic");
+            if (val !== null) return val;
+            var keys = Object.keys(localStorage);
+            for (var i = 0; i < keys.length; i++) {
+                if (keys[i].indexOf("sp_dynamic:") === 0) return localStorage.getItem(keys[i]);
+            }
+            return null;
+        }
+        function removeSpConsent() {
+            localStorage.removeItem("sp_consent");
+            var keys = Object.keys(localStorage);
+            for (var i = 0; i < keys.length; i++) {
+                if (keys[i].indexOf("sp_consent:") === 0) localStorage.removeItem(keys[i]);
+            }
+        }
+        function setSpDynamic(val) {
+            var keys = Object.keys(localStorage);
+            var scopedKey = null;
+            for (var i = 0; i < keys.length; i++) {
+                if (keys[i].indexOf("sp_dynamic:") === 0) { scopedKey = keys[i]; break; }
+            }
+            localStorage.setItem(scopedKey || "sp_dynamic", val);
+        }
+
+        var sp_consent = getSpConsent();
         var sp_cookie_consent = localStorage.getItem("sp_cookie_consent");
         var sp_vppa_consent = localStorage.getItem("sp_vppa_consent");
         var urlParams = new URLSearchParams(window.location.search);
@@ -89,20 +124,21 @@
 
         window.reloadSPScript = function (appId, localStorageKey, isPreferenceCenter) {
             if (isPreferenceCenter === undefined) isPreferenceCenter = false;
-            localStorage.removeItem("sp_consent");
-            var sp_dynamic = JSON.parse(localStorage.getItem("sp_dynamic"));
+            removeSpConsent();
+            var dynamicRaw = getSpDynamic();
+            var sp_dynamic = dynamicRaw ? JSON.parse(dynamicRaw) : null;
             if (isPreferenceCenter) {
                 var sp_consent_val = localStorage.getItem(localStorageKey);
                 if (!!sp_dynamic && !!sp_consent_val) {
                     sp_dynamic.saved = true;
                     sp_dynamic.data.subConsents = JSON.parse(sp_consent_val);
-                    localStorage.setItem("sp_dynamic", JSON.stringify(sp_dynamic));
+                    setSpDynamic(JSON.stringify(sp_dynamic));
                 }
             } else {
                 if (!!sp_dynamic) {
                     sp_dynamic.saved = false;
                     sp_dynamic.data.subConsents = [];
-                    localStorage.setItem("sp_dynamic", JSON.stringify(sp_dynamic));
+                    setSpDynamic(JSON.stringify(sp_dynamic));
                 }
             }
             if (window.securePrivacy) window.securePrivacy.appId = appId;
@@ -121,7 +157,7 @@
 
         function waitForLocalStorageConsents(callback) {
             var interval = setInterval(function() {
-                var val = localStorage.getItem("sp_consent");
+                var val = getSpConsent();
                 if (val) { clearInterval(interval); callback(val); }
             }, 100);
         }
