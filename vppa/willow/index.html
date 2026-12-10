@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VPPA Test - Willow Cookie Consent</title>
+    <script src="https://test-v2.secureprivacy.ai/secure-privacy-v2.js" data-app-id="6b1aaaeee022c0ec3b1855b8"></script>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; background: #f9f9f9; color: #333; }
+        h1 { color: #2c3e50; }
+        nav { margin: 20px 0; padding: 15px; background: #fff; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        nav a { margin-right: 20px; text-decoration: none; color: #3498db; font-weight: bold; }
+        nav a:hover { text-decoration: underline; }
+        .section { background: #fff; padding: 20px; margin: 15px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        button { background: #e74c3c; color: #fff; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin: 5px; }
+        button:hover { background: #c0392b; }
+        .btn-blue { background: #3498db; }
+        .btn-blue:hover { background: #2980b9; }
+        #video-player { display: none; background: #000; color: #fff; padding: 40px; text-align: center; border-radius: 8px; margin: 15px 0; }
+        #video-player.visible { display: block; }
+        pre { background: #eee; padding: 10px; border-radius: 4px; overflow-x: auto; white-space: pre-wrap; word-break: break-all; }
+        footer { margin-top: 30px; text-align: center; color: #999; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+    <h1>VPPA Test - Willow (Cookie Consent)</h1>
+    <p>App ID: <code>6b1aaaeee022c0ec3b1855b8</code></p>
+    <nav>
+        <a href="./">Regular page</a>
+        <a href="./?vppa">VPPA page</a>
+        <a href="#" id="clear-consent">Clear consent</a>
+    </nav>
+
+    <div class="section">
+        <h2>How it works</h2>
+        <p>Visit this page normally to get the <strong>cookie consent</strong> banner. Visit with <code>?vppa</code> to trigger the dual-banner flow: cookie consent first, then VPPA consent.</p>
+    </div>
+
+    <div id="video-player" data-testid="video-player">
+        <h2>Video Player</h2>
+        <p>VPPA consent given &mdash; video content is now available.</p>
+    </div>
+
+    <div class="section">
+        <h2>localStorage State</h2>
+        <pre id="ls-display"></pre>
+    </div>
+
+    <footer>
+        <p>VPPA Dual-Banner QA Test | Willow Cookie Domain</p>
+    </footer>
+
+    <script>
+        document.getElementById('clear-consent').addEventListener('click', function(e) {
+            e.preventDefault();
+            ['sp_consent', 'sp_cookie_consent', 'sp_vppa_consent', 'sp_expiry', 'sp_dynamic'].forEach(function(base) {
+                Object.keys(localStorage).filter(function(k) { return k === base || k.startsWith(base + ':'); }).forEach(function(k) { localStorage.removeItem(k); });
+            });
+            location.reload();
+        });
+
+        function updateDisplay() {
+            var lines = [];
+            ['sp_consent', 'sp_cookie_consent', 'sp_vppa_consent', 'sp_dynamic', 'sp_expiry'].forEach(function(key) {
+                var val = localStorage.getItem(key);
+                if (val !== null) lines.push(key + ' = ' + val);
+                Object.keys(localStorage).filter(function(k) { return k.startsWith(key + ':'); }).forEach(function(k) {
+                    lines.push(k + ' = ' + localStorage.getItem(k));
+                });
+            });
+            document.getElementById('ls-display').textContent = lines.length ? lines.join('\n') : '(no SP keys)';
+        }
+        updateDisplay();
+        setInterval(updateDisplay, 500);
+
+        function checkVideoPlayer() {
+            if (localStorage.getItem('sp_vppa_consent')) {
+                document.getElementById('video-player').classList.add('visible');
+            }
+        }
+        checkVideoPlayer();
+        setInterval(checkVideoPlayer, 500);
+
+        var sp_consent = localStorage.getItem("sp_consent");
+        var sp_cookie_consent = localStorage.getItem("sp_cookie_consent");
+        var sp_vppa_consent = localStorage.getItem("sp_vppa_consent");
+        var urlParams = new URLSearchParams(window.location.search);
+        var hasVppa = urlParams.has("vppa");
+
+        window.reloadSPScript = function (appId, localStorageKey, isPreferenceCenter) {
+            if (isPreferenceCenter === undefined) isPreferenceCenter = false;
+            localStorage.removeItem("sp_consent");
+            var sp_dynamic = JSON.parse(localStorage.getItem("sp_dynamic"));
+            if (isPreferenceCenter) {
+                var sp_consent_val = localStorage.getItem(localStorageKey);
+                if (!!sp_dynamic && !!sp_consent_val) {
+                    sp_dynamic.saved = true;
+                    sp_dynamic.data.subConsents = JSON.parse(sp_consent_val);
+                    localStorage.setItem("sp_dynamic", JSON.stringify(sp_dynamic));
+                }
+            } else {
+                if (!!sp_dynamic) {
+                    sp_dynamic.saved = false;
+                    sp_dynamic.data.subConsents = [];
+                    localStorage.setItem("sp_dynamic", JSON.stringify(sp_dynamic));
+                }
+            }
+            if (window.securePrivacy) window.securePrivacy.appId = appId;
+            var existingScript = document.querySelector('script[src*="secure-privacy-v2.js"]');
+            if (existingScript) existingScript.parentNode.removeChild(existingScript);
+            var script = document.createElement("script");
+            script.src = "https://test-v2.secureprivacy.ai/secure-privacy-v2.js";
+            script.async = true;
+            document.head.appendChild(script);
+            window.addEventListener("sp_cookie_banner_save", function (evt) {
+                waitForLocalStorageConsents(function (allGivenConsents) {
+                    localStorage.setItem(localStorageKey, allGivenConsents);
+                });
+            }, { once: true });
+        };
+
+        function waitForLocalStorageConsents(callback) {
+            var interval = setInterval(function() {
+                var val = localStorage.getItem("sp_consent");
+                if (val) { clearInterval(interval); callback(val); }
+            }, 100);
+        }
+
+        if (!sp_cookie_consent) {
+            window.addEventListener("sp_cookie_banner_save", function (evt) {
+                waitForLocalStorageConsents(function (allGivenConsents) {
+                    localStorage.setItem("sp_cookie_consent", allGivenConsents);
+                    if (hasVppa && !sp_vppa_consent) {
+                        window.reloadSPScript("6b1aab0fe022c0ec3b1855fc", "sp_vppa_consent", false);
+                    }
+                });
+            }, { once: true });
+        }
+
+        if (hasVppa && sp_cookie_consent && !sp_vppa_consent) {
+            window.reloadSPScript("6b1aab0fe022c0ec3b1855fc", "sp_vppa_consent", false);
+        }
+
+        if (sp_cookie_consent && sp_vppa_consent) {
+            if (sp_consent != sp_cookie_consent) {
+                window.reloadSPScript("6b1aaaeee022c0ec3b1855b8", "sp_cookie_consent", true);
+            }
+        }
+    </script>
+</body>
+</html>
