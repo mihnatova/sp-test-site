@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VPPA Test - Willow Cookie Consent</title>
-    <script src="https://test-v2.secureprivacy.ai/secure-privacy-v2.js" data-app-id="6b1aaaeee022c0ec3b1855b8"></script>
+    <script src="https://test-v2.secureprivacy.ai/secure-privacy-v2.js" data-app-id="6b1ab886c56ea13ed6147d4a"></script>
     <style>
         body { font-family: Arial, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; background: #f9f9f9; color: #333; }
         h1 { color: #2c3e50; }
@@ -24,7 +24,7 @@
 </head>
 <body>
     <h1>VPPA Test - Willow (Cookie Consent)</h1>
-    <p>App ID: <code>6b1aaaeee022c0ec3b1855b8</code></p>
+    <p>App ID: <code>6b1ab886c56ea13ed6147d4a</code></p>
     <nav>
         <a href="./">Regular page</a>
         <a href="./?vppa">VPPA page</a>
@@ -131,19 +131,19 @@
                 waitForLocalStorageConsents(function (allGivenConsents) {
                     localStorage.setItem("sp_cookie_consent", allGivenConsents);
                     if (hasVppa && !sp_vppa_consent) {
-                        window.reloadSPScript("6b1aab0fe022c0ec3b1855fc", "sp_vppa_consent", false);
+                        window.reloadSPScript("6b1ab8aac56ea13ed6147d4d", "sp_vppa_consent", false);
                     }
                 });
             }, { once: true });
         }
 
         if (hasVppa && sp_cookie_consent && !sp_vppa_consent) {
-            window.reloadSPScript("6b1aab0fe022c0ec3b1855fc", "sp_vppa_consent", false);
+            window.reloadSPScript("6b1ab8aac56ea13ed6147d4d", "sp_vppa_consent", false);
         }
 
         if (sp_cookie_consent && sp_vppa_consent) {
             if (sp_consent != sp_cookie_consent) {
-                window.reloadSPScript("6b1aaaeee022c0ec3b1855b8", "sp_cookie_consent", true);
+                window.reloadSPScript("6b1ab886c56ea13ed6147d4a", "sp_cookie_consent", true);
             }
         }
     </script>

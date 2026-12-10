@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VPPA Test - Cricbuzz Cookie Consent</title>
-    <script src="https://test-v2.secureprivacy.ai/secure-privacy-v2.js" data-app-id="6b1aaa9ce022c0ec3b1855ac"></script>
+    <script src="https://test-v2.secureprivacy.ai/secure-privacy-v2.js" data-app-id="6b1ab834c56ea13ed6147d44"></script>
     <style>
         body { font-family: Arial, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; background: #f9f9f9; color: #333; }
         h1 { color: #2c3e50; }
@@ -24,7 +24,7 @@
 </head>
 <body>
     <h1>VPPA Test - Cricbuzz (Cookie Consent)</h1>
-    <p>App ID: <code>6b1aaa9ce022c0ec3b1855ac</code></p>
+    <p>App ID: <code>6b1ab834c56ea13ed6147d44</code></p>
     <nav>
         <a href="./">Regular page</a>
         <a href="./?vppa">VPPA page</a>
@@ -135,19 +135,19 @@
                 waitForLocalStorageConsents(function (allGivenConsents) {
                     localStorage.setItem("sp_cookie_consent", allGivenConsents);
                     if (hasVppa && !sp_vppa_consent) {
-                        window.reloadSPScript("6b1aaacee022c0ec3b1855b2", "sp_vppa_consent", false);
+                        window.reloadSPScript("6b1ab864c56ea13ed6147d47", "sp_vppa_consent", false);
                     }
                 });
             }, { once: true });
         }
 
         if (hasVppa && sp_cookie_consent && !sp_vppa_consent) {
-            window.reloadSPScript("6b1aaacee022c0ec3b1855b2", "sp_vppa_consent", false);
+            window.reloadSPScript("6b1ab864c56ea13ed6147d47", "sp_vppa_consent", false);
         }
 
         if (sp_cookie_consent && sp_vppa_consent) {
             if (sp_consent != sp_cookie_consent) {
-                window.reloadSPScript("6b1aaa9ce022c0ec3b1855ac", "sp_cookie_consent", true);
+                window.reloadSPScript("6b1ab834c56ea13ed6147d44", "sp_cookie_consent", true);
             }
         }
     </script>
